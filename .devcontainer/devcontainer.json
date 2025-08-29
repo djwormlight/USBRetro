@@ -2,21 +2,42 @@
   "name": "USBRetro Development",
   "build": {
     "context": "..",
-    "dockerfile": "../Dockerfile",
-    "args": { 
-      "DEBIAN_FRONTEND": "noninteractive"
+    "dockerfile": "Dockerfile",
+    "args": {
+      "DEBIAN_FRONTEND": "noninteractive",
+      "UID": "${localEnv:UID}",
+      "GID": "${localEnv:GID}",
     }
   },
-  "settings": { 
-    "terminal.integrated.shell.linux": "/bin/bash"
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-vscode.cmake-tools",
+        "ms-vscode.cpptools"
+      ],
+      "settings": {
+        "terminal.integrated.profiles.linux": {
+          "bash": {
+            "path": "/bin/bash"
+          }
+        },
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
   },
-  "extensions": [
-    "ms-python.python",
-    "ms-vscode.cmake-tools",
-    "ms-vscode.cpptools"
-  ],
   "forwardPorts": [],
-  "postCreateCommand": "echo 'Container for USBRetro development is ready!'",
-  "remoteUser": "root",
-  "workspaceFolder": "/root/workspace/USBRetro"
+  "postCreateCommand": "git -C ${containerWorkspaceFolder} submodule update --init --recursive && echo 'Container for USBRetro development is ready!'",
+  "remoteUser": "dev",
+  "workspaceFolder": "/home/dev/workspace/USBRetro",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/home/dev/workspace/USBRetro,type=bind"
+  ],
+  "containerEnv": {
+    "PICO_SDK_PATH": "/home/dev/workspace/pico-sdk"
+  },
+  "runArgs": [
+    "--device=/dev/bus/usb",
+    "--group-add=dialout"
+  ]
 }

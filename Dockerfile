@@ -15,22 +15,29 @@ RUN apt install -y build-essential cmake git
 RUN apt install -y gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
 RUN apt install -y python3 python3-pip
 RUN apt install -y vim
+
 RUN apt autoremove && apt clean
 
-RUN mkdir -p /root/workspace/USBRetro
-WORKDIR /root/workspace
+ARG UID=1000
+ARG GID=1000
+RUN groupadd -g ${GID} dev && useradd -m -u ${UID} -g ${GID} dev
+ENV USER=dev HOME=/home/dev
+RUN mkdir -p /home/dev/workspace/USBRetro && chown -R ${UID}:${GID} /home/dev
+WORKDIR /home/dev/workspace
+
+USER dev
 
 RUN git clone --branch 1.5.1 https://github.com/raspberrypi/pico-sdk.git
-ENV PICO_SDK_PATH=/root/workspace/pico-sdk
-WORKDIR /root/workspace/pico-sdk/lib/tinyusb
+ENV PICO_SDK_PATH=/home/dev/workspace/pico-sdk
+WORKDIR /home/dev/workspace/pico-sdk/lib/tinyusb
 RUN git submodule init
 RUN git submodule update
 RUN git checkout 4b3b401ce
 
-WORKDIR /root/workspace/USBRetro
-COPY . .
+WORKDIR /home/dev/workspace/USBRetro
+COPY --chown=${UID}:${GID} . .
 RUN git submodule update --init
 
-WORKDIR /root/workspace/USBRetro/src
+WORKDIR /home/dev/workspace/USBRetro/src
 
 CMD ["/bin/bash"]
