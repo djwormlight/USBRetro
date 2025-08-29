@@ -2,7 +2,7 @@
   "name": "USBRetro Development",
   "build": {
     "context": "..",
-    "dockerfile": "Dockerfile",
+    "dockerfile": "../Dockerfile",
     "args": {
       "DEBIAN_FRONTEND": "noninteractive",
       "UID": "${localEnv:UID}",
@@ -27,17 +27,19 @@
     }
   },
   "forwardPorts": [],
-  "postCreateCommand": "git -C ${containerWorkspaceFolder} submodule update --init --recursive && echo 'Container for USBRetro development is ready!'",
+  "postCreateCommand": "echo 'Container for USBRetro development is ready!'",
   "remoteUser": "dev",
+  "updateRemoteUserUID": false,
   "workspaceFolder": "/home/dev/workspace/USBRetro",
-  "mounts": [
-    "source=${localWorkspaceFolder},target=/home/dev/workspace/USBRetro,type=bind"
-  ],
+  "workspaceMount": "source=${localWorkspaceFolder},target=/home/dev/workspace/USBRetro,type=bind",
   "containerEnv": {
     "PICO_SDK_PATH": "/home/dev/workspace/pico-sdk"
   },
   "runArgs": [
     "--device=/dev/bus/usb",
-    "--group-add=dialout"
+    "--group-add=dialout",
+    "--cap-add=SYS_PTRACE",
+    "--security-opt",
+    "seccomp=unconfined"
   ]
 }
